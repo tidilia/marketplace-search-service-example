@@ -4,6 +4,7 @@ import typing
 from aiokafka import AIOKafkaConsumer
 
 from src.application.ports.usecases import IndexAdPort, RemoveAdPort
+from src.tracing import new_trace_id, set_trace_id
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,7 @@ class KafkaAdsConsumer:
             await self._consumer.commit()
 
     async def _handle(self, value: dict[str, typing.Any]) -> None:
+        set_trace_id(value.get("trace_id") or new_trace_id())
         logger.info("received message: %s", value)
         event = value.get("event")
         payload = value.get("payload") or {}
